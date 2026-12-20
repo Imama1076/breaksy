@@ -117,6 +117,13 @@ export const HeroSection: React.FC<HeroSectionProps> = React.memo(({
             >
               FAQ
             </a>
+            <a
+              href="#/contact"
+              onClick={() => soundEngine.playClick()}
+              className="hover:text-white hover:opacity-100 opacity-80 transition-all duration-200 cursor-pointer"
+            >
+              Contact
+            </a>
 
             {/* Speaker Sound Toggle (Mutes/Unmutes entire site) */}
             <button
@@ -228,6 +235,22 @@ export const HeroSection: React.FC<HeroSectionProps> = React.memo(({
             >
               <span>FAQ</span>
               <ArrowRight className="w-3.5 h-3.5 text-purple-400" />
+            </a>
+            <a
+              href="#/contact"
+              onClick={() => handleMobileNavClick()}
+              className="px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 hover:text-white text-xs font-semibold uppercase tracking-wider flex items-center justify-between transition-colors"
+            >
+              <span>Contact</span>
+              <ArrowRight className="w-3.5 h-3.5 text-purple-400" />
+            </a>
+            <a
+              href="#/delete-account"
+              onClick={() => handleMobileNavClick()}
+              className="px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 hover:text-rose-200 text-xs font-semibold uppercase tracking-wider flex items-center justify-between transition-colors"
+            >
+              <span>Delete Account</span>
+              <ArrowRight className="w-3.5 h-3.5 text-rose-400" />
             </a>
             <button
               onClick={() => {

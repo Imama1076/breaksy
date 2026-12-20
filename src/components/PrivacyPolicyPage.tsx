@@ -1,11 +1,6 @@
 import React from 'react';
-import {
-  ArrowLeft,
-  FileText,
-} from 'lucide-react';
-import { BreaksyLogo } from './BreaksyLogo';
 import { BunnyCloudGraphic } from './BunnyCloudGraphic';
-import { BackToTopButton } from './BackToTopButton';
+import { SubpageLayout } from './SubpageLayout';
 
 interface PrivacyPolicyPageProps {
   onBackToHome: () => void;
@@ -46,57 +41,11 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
   onOpenDownload,
 }) => {
   return (
-    <div className="min-h-screen bg-transparent text-[#D7E2EA] font-sans selection:bg-purple-500/30 selection:text-white flex flex-col justify-between">
-      {/* 1. Header / Navigation */}
-      <header className="sticky top-0 z-40 w-full bg-[#060816]/90 backdrop-blur-md border-b border-white/5">
-        <div className="max-w-7xl mx-auto px-3 sm:px-8 py-3 flex items-center justify-between gap-2">
-          {/* Logo links back to home */}
-          <button
-            onClick={onBackToHome}
-            className="flex items-center gap-2 group cursor-pointer bg-transparent border-0 p-0 text-left shrink-0"
-          >
-            <BreaksyLogo size="sm" showText={false} />
-            <span className="text-lg sm:text-xl font-black tracking-tight text-white uppercase heading-font group-hover:text-purple-300 transition-colors">
-              Breaksy
-            </span>
-          </button>
-
-          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-            <a
-              href="#/terms"
-              title="Terms & Conditions"
-              className="px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-medium uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-            >
-              <FileText className="w-3.5 h-3.5 text-purple-400 shrink-0" />
-              <span className="hidden md:inline">Terms &amp; Conditions</span>
-              <span className="hidden xs:inline md:hidden">Terms</span>
-            </a>
-            <button
-              onClick={onBackToHome}
-              title="Back to Home"
-              className="px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-medium uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-            >
-              <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline">Home</span>
-            </button>
-            <button
-              onClick={onOpenDownload}
-              style={{
-                background: 'linear-gradient(123deg, #18011F 7%, #B600A8 37%, #7621B0 72%, #BE4C00 100%)',
-                boxShadow: '0px 4px 4px rgba(181, 1, 167, 0.25), 4px 4px 12px #7721B1 inset',
-                outline: '2px solid rgba(255, 255, 255, 0.95)',
-                outlineOffset: '-3px',
-              }}
-              className="px-3 sm:px-4 py-1.5 rounded-full text-white text-xs font-semibold uppercase tracking-wider transition-all duration-200 hover:scale-[1.03] active:scale-[0.97] cursor-pointer shadow-md select-none inline-flex items-center justify-center whitespace-nowrap shrink-0"
-            >
-              Get App
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* 2. Main Page Content */}
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+    <SubpageLayout
+      activePage="privacy"
+      onBackToHome={onBackToHome}
+      onOpenDownload={onOpenDownload}
+    >
         {/* Hero Header */}
         <div className="flex flex-col items-center text-center mb-12 sm:mb-16">
           <BunnyCloudGraphic size="lg" className="mb-4" />
@@ -109,13 +58,10 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
           </p>
 
           {/* Metadata line */}
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs text-slate-400">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-slate-400">
             <span><strong className="text-slate-300">Developer:</strong> breaksy</span>
-            <span className="text-white/20">•</span>
             <span><strong className="text-slate-300">Privacy Contact:</strong> <EmailLink /></span>
-            <span className="text-white/20">•</span>
             <span><strong className="text-slate-300">Governing Country:</strong> Pakistan</span>
-            <span className="text-white/20">•</span>
             <span><strong className="text-slate-300">Effective Date:</strong> 30 November 2026</span>
           </div>
         </div>
@@ -546,47 +492,6 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({
             </div>
           </section>
         </div>
-      </main>
-
-      {/* 3. Footer */}
-      <footer className="w-full bg-transparent border-t border-white/10 py-10 mt-16 text-xs text-slate-400">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <BreaksyLogo size="sm" showText={false} />
-            <div>
-              <span className="font-bold text-white tracking-wide uppercase heading-font">Breaksy</span>
-              <p className="text-[11px] text-slate-400">Disconnect to Reconnect With Yourself</p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-4 text-xs">
-            <button
-              onClick={onBackToHome}
-              className="hover:text-white transition-colors cursor-pointer bg-transparent border-0 p-0 text-slate-400"
-            >
-              Home
-            </button>
-            <span className="text-white/20">•</span>
-            <a href="#/terms" className="hover:text-white transition-colors text-slate-400">
-              Terms &amp; Conditions
-            </a>
-            <span className="text-white/20">•</span>
-            <a href="#/privacy" className="text-purple-300 hover:text-white transition-colors">
-              Privacy Policy
-            </a>
-            <span className="text-white/20">•</span>
-            <button
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="hover:text-purple-300 transition-colors cursor-pointer bg-transparent border-0 p-0 text-slate-400"
-            >
-              Back to Top ↑
-            </button>
-          </div>
-        </div>
-      </footer>
-
-      {/* Floating Back to Top Button */}
-      <BackToTopButton />
-    </div>
+    </SubpageLayout>
   );
 };

@@ -22,9 +22,13 @@ import { soundEngine } from './utils/audio';
 const ContactModal = lazy(() => import('./components/ContactModal').then((m) => ({ default: m.ContactModal })));
 const PrivacyPolicyPage = lazy(() => import('./components/PrivacyPolicyPage').then((m) => ({ default: m.PrivacyPolicyPage })));
 const TermsPage = lazy(() => import('./components/TermsPage').then((m) => ({ default: m.TermsPage })));
+const ContactPage = lazy(() => import('./components/ContactPage').then((m) => ({ default: m.ContactPage })));
+const DeleteAccountPage = lazy(() => import('./components/DeleteAccountPage').then((m) => ({ default: m.DeleteAccountPage })));
+
+type AppPage = 'home' | 'privacy' | 'terms' | 'contact' | 'delete-account';
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState<'home' | 'privacy' | 'terms'>('home');
+  const [currentPage, setCurrentPage] = useState<AppPage>('home');
   const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
 
   const { scrollYProgress } = useScroll();
@@ -84,32 +88,56 @@ export default function App() {
     setIsDownloadModalOpen(true);
   }, []);
 
-  // Listen for hash navigation (#privacy, #terms, #home)
+  // Listen for hash & clean-path navigation (#privacy, #terms, #contact, #delete-account, #home)
   useEffect(() => {
-    const handleHash = () => {
-      const hash = window.location.hash.toLowerCase();
+    const scrollToTop = () => {
       const lenis = (window as unknown as { __lenis?: { scrollTo: (target: number, options?: { immediate?: boolean }) => void } }).__lenis;
-      if (hash === '#privacy' || hash === '#/privacy') {
+      if (lenis) lenis.scrollTo(0, { immediate: true });
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const handleRoute = () => {
+      const hash = window.location.hash.toLowerCase();
+      const pathname = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+
+      if (hash === '#privacy' || hash === '#/privacy' || (!hash && pathname === '/privacy')) {
         setCurrentPage('privacy');
-        if (lenis) lenis.scrollTo(0, { immediate: true });
-        else window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else if (hash === '#terms' || hash === '#/terms') {
+        scrollToTop();
+      } else if (hash === '#terms' || hash === '#/terms' || (!hash && pathname === '/terms')) {
         setCurrentPage('terms');
-        if (lenis) lenis.scrollTo(0, { immediate: true });
-        else window.scrollTo({ top: 0, behavior: 'smooth' });
+        scrollToTop();
+      } else if (hash === '#contact' || hash === '#/contact' || (!hash && pathname === '/contact')) {
+        setCurrentPage('contact');
+        scrollToTop();
+      } else if (
+        hash === '#delete-account' ||
+        hash === '#/delete-account' ||
+        hash === '#account-deletion' ||
+        hash === '#/account-deletion' ||
+        (!hash && (pathname === '/delete-account' || pathname === '/account-deletion'))
+      ) {
+        setCurrentPage('delete-account');
+        scrollToTop();
       } else if (hash === '' || hash === '#' || hash === '#home') {
         setCurrentPage('home');
       }
     };
 
-    handleHash();
-    window.addEventListener('hashchange', handleHash);
-    return () => window.removeEventListener('hashchange', handleHash);
+    handleRoute();
+    window.addEventListener('hashchange', handleRoute);
+    window.addEventListener('popstate', handleRoute);
+    return () => {
+      window.removeEventListener('hashchange', handleRoute);
+      window.removeEventListener('popstate', handleRoute);
+    };
   }, []);
 
-  const navigateTo = (page: 'home' | 'privacy' | 'terms') => {
+  const navigateTo = (page: AppPage) => {
     setCurrentPage(page);
-    window.location.hash = page === 'home' ? '' : page;
+    if (window.location.pathname !== '/') {
+      window.history.replaceState(null, '', '/');
+    }
+    window.location.hash = page === 'home' ? '' : `/${page}`;
     const lenis = (window as unknown as { __lenis?: { scrollTo: (target: number, options?: { immediate?: boolean }) => void } }).__lenis;
     if (lenis) {
       lenis.scrollTo(0, { immediate: true });
@@ -119,38 +147,41 @@ export default function App() {
   };
 
 
-  // Dedicated Full Pages for Privacy Policy and Terms of Service (Universal Home background, clean & unblocked)
-  if (currentPage === 'privacy') {
-    return (
-      <div
-        className="min-h-screen bg-[#060816] bg-gradient-to-b from-[#060816] via-[#0B102E] to-[#0D102E] text-[#D7E2EA] font-sans selection:bg-purple-500/30 selection:text-white relative overflow-x-hidden max-w-full"
-      >
-        <BunnyCursorCompanion />
-        <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-purple-300 font-bold tracking-widest text-xl">...</div>}>
-          <PrivacyPolicyPage
-            onBackToHome={() => navigateTo('home')}
-            onOpenDownload={() => setIsDownloadModalOpen(true)}
-          />
-          <ContactModal
-            isOpen={isDownloadModalOpen}
-            onClose={() => setIsDownloadModalOpen(false)}
-          />
-        </Suspense>
-      </div>
-    );
-  }
+  // Dedicated Full Pages (Privacy, Terms, Contact, Account Deletion)
+  if (currentPage !== 'home') {
+    const handleBackToHome = () => navigateTo('home');
+    const handleOpenDownloadModal = () => setIsDownloadModalOpen(true);
 
-  if (currentPage === 'terms') {
     return (
       <div
         className="min-h-screen bg-[#060816] bg-gradient-to-b from-[#060816] via-[#0B102E] to-[#0D102E] text-[#D7E2EA] font-sans selection:bg-purple-500/30 selection:text-white relative overflow-x-hidden max-w-full"
       >
         <BunnyCursorCompanion />
         <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-purple-300 font-bold tracking-widest text-xl">...</div>}>
-          <TermsPage
-            onBackToHome={() => navigateTo('home')}
-            onOpenDownload={() => setIsDownloadModalOpen(true)}
-          />
+          {currentPage === 'privacy' && (
+            <PrivacyPolicyPage
+              onBackToHome={handleBackToHome}
+              onOpenDownload={handleOpenDownloadModal}
+            />
+          )}
+          {currentPage === 'terms' && (
+            <TermsPage
+              onBackToHome={handleBackToHome}
+              onOpenDownload={handleOpenDownloadModal}
+            />
+          )}
+          {currentPage === 'contact' && (
+            <ContactPage
+              onBackToHome={handleBackToHome}
+              onOpenDownload={handleOpenDownloadModal}
+            />
+          )}
+          {currentPage === 'delete-account' && (
+            <DeleteAccountPage
+              onBackToHome={handleBackToHome}
+              onOpenDownload={handleOpenDownloadModal}
+            />
+          )}
           <ContactModal
             isOpen={isDownloadModalOpen}
             onClose={() => setIsDownloadModalOpen(false)}
@@ -313,7 +344,19 @@ export default function App() {
               <ShieldCheck className="w-3.5 h-3.5" /> 100% On Device Privacy Guaranteed
             </span>
           </div>
-          <div className="flex items-center gap-5 sm:gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+            <button
+              onClick={() => navigateTo('contact')}
+              className="hover:text-white transition-colors bg-transparent border-0 p-0 text-inherit cursor-pointer"
+            >
+              Contact
+            </button>
+            <button
+              onClick={() => navigateTo('delete-account')}
+              className="hover:text-rose-300 transition-colors bg-transparent border-0 p-0 text-inherit cursor-pointer"
+            >
+              Delete Account
+            </button>
             <button
               onClick={() => navigateTo('privacy')}
               className="hover:text-white transition-colors bg-transparent border-0 p-0 text-inherit cursor-pointer"
@@ -324,7 +367,7 @@ export default function App() {
               onClick={() => navigateTo('terms')}
               className="hover:text-white transition-colors bg-transparent border-0 p-0 text-inherit cursor-pointer"
             >
-              Terms of Service
+              Terms &amp; Conditions
             </button>
             <span className="text-purple-400">v1.0.0 Production Build</span>
           </div>
