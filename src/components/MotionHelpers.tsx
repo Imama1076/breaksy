@@ -218,3 +218,56 @@ export const HeroRevealingTitle: React.FC<HeroRevealingTitleProps> = ({ text, cl
     </motion.h1>
   );
 };
+
+/*
+  Letter-by-Letter On-Scroll Reveal
+  Illuminates each character as the heading scrolls into the reading zone.
+*/
+const ScrollLetter: React.FC<{
+  char: string;
+  progress: ReturnType<typeof useScroll>['scrollYProgress'];
+  range: [number, number];
+}> = React.memo(({ char, progress, range }) => {
+  const opacity = useTransform(progress, range, [0.22, 1]);
+  const y = useTransform(progress, range, [8, 0]);
+  const color = useTransform(progress, range, ['rgba(148, 163, 184, 0.45)', '#FFFFFF']);
+
+  return (
+    <motion.span
+      style={{ opacity, y, color }}
+      className="inline-block will-change-[opacity,transform,color]"
+    >
+      {char === ' ' ? '\u00A0' : char}
+    </motion.span>
+  );
+});
+
+export const LetterScrollReveal: React.FC<{
+  text: string;
+  className?: string;
+}> = React.memo(({ text, className = '' }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start 0.9', 'end 0.52'],
+  });
+
+  const chars = text.split('');
+
+  return (
+    <div ref={containerRef} className={`inline-block ${className}`} aria-label={text}>
+      {chars.map((char, i) => {
+        const start = i / Math.max(chars.length, 1);
+        const end = Math.min(1, start + 2.2 / Math.max(chars.length, 1));
+        return (
+          <ScrollLetter
+            key={`${i}-${char}`}
+            char={char}
+            progress={scrollYProgress}
+            range={[start, end]}
+          />
+        );
+      })}
+    </div>
+  );
+});

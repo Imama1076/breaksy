@@ -74,14 +74,10 @@ export const HeroSection: React.FC<HeroSectionProps> = React.memo(({
           <a
             href="#"
             onClick={() => handleMobileNavClick()}
-            className="flex items-center gap-2.5 sm:gap-3 group cursor-pointer"
+            aria-label="Breaksy Home"
+            className="flex items-center group cursor-pointer"
           >
-            <BreaksyLogo size="sm" showText={false} />
-            <div className="flex flex-col">
-              <span className="text-xl sm:text-2xl font-black tracking-tight text-white uppercase heading-font group-hover:text-purple-300 transition-colors">
-                Breaksy
-              </span>
-            </div>
+            <BreaksyLogo size="md" showText={false} className="scale-110 sm:scale-125 transition-transform duration-200 group-hover:scale-[1.3]" />
           </a>
 
           {/* Desktop Navigation Links */}

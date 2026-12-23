@@ -8,6 +8,7 @@ import {
   Quote,
 } from 'lucide-react';
 import { soundEngine } from '../utils/audio';
+import { FadeIn, LetterScrollReveal } from './MotionHelpers';
 
 interface InterceptionSimulatorProps {
   onOpenDownload?: () => void;
@@ -47,19 +48,19 @@ export const InterceptionSimulator: React.FC<InterceptionSimulatorProps> = ({
   };
 
   return (
-    <div className="glass-panel p-3.5 xs:p-5 sm:p-8 md:p-12 rounded-[24px] sm:rounded-[36px] border border-white/10 flex flex-col gap-5 sm:gap-8 md:gap-10 relative overflow-hidden w-full min-w-0 max-w-full">
-      {/* Background glow */}
-      <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(99,102,241,0.18)_0%,transparent_70%)] pointer-events-none" />
+    <div className="flex flex-col gap-5 sm:gap-8 md:gap-10 relative w-full min-w-0 max-w-full py-4 sm:py-6">
 
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-4 sm:pb-6 border-b border-white/10 w-full min-w-0">
         <div>
           <h3 className="text-xl xs:text-2xl sm:text-3xl font-extrabold text-white heading-font">
-            How Breaksy Protects Your Attention
+            <LetterScrollReveal text="How Breaksy Protects Your Attention" />
           </h3>
-          <p className="text-xs xs:text-sm text-slate-300 mt-1.5 sm:mt-2 max-w-xl leading-relaxed">
-            Choose an option below to explore how Breaksy shields your phone from mindless checking, activates conscious focus, and saves hours daily.
-          </p>
+          <FadeIn delay={0.12} y={14}>
+            <p className="text-xs xs:text-sm text-slate-300 mt-1.5 sm:mt-2 max-w-xl leading-relaxed">
+              Choose an option below to explore how Breaksy shields your phone from mindless checking, activates conscious focus, and saves hours daily.
+            </p>
+          </FadeIn>
         </div>
       </div>
 
